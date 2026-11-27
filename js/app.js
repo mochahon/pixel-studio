@@ -290,10 +290,20 @@
     var disp = $('resultCanvas');
     disp.width = out.canvas.width; disp.height = out.canvas.height;
     disp.getContext('2d').drawImage(out.canvas, 0, 0);
+    fitDisplay(disp, 264);
     if (S.project.palette.length === 0) S.project.palette = out.palette.slice(0, 64);
     renderPaletteRow($('resultPalette'), out.palette, null);
     save();
     toast('ドット絵を生成しました（' + out.canvas.width + '×' + out.canvas.height + '）');
+  }
+
+  /** Display a small pixel canvas enlarged (integer zoom, nearest neighbor). */
+  function fitDisplay(cv, target) {
+    if (!cv || !cv.width) return;
+    var m = Math.max(cv.width, cv.height);
+    var zoom = Math.max(1, Math.floor(target / m));
+    cv.style.width = (cv.width * zoom) + 'px';
+    cv.style.height = (cv.height * zoom) + 'px';
   }
 
   function renderPaletteRow(wrap, colors, onPick) {
@@ -615,6 +625,7 @@
       var cell = renderFrameCanvas(i, 1);
       ctx.drawImage(cell, (i % cols) * fs.w, Math.floor(i / cols) * fs.h);
     });
+    fitDisplay(cv, 320);
   }
   function sheetExportCanvas(scale) {
     renderSheet();

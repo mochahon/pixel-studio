@@ -1,7 +1,7 @@
 /* Pixel Studio service worker: app-shell cache for offline use.
  * Bump VERSION when app files change; old caches are cleaned on activate.
  * Project data lives in IndexedDB and is never touched by updates. */
-var VERSION = 'v3';
+var VERSION = 'v4';
 var STATIC_CACHE = 'pixel-studio-static-' + VERSION;
 var FONT_CACHE = 'pixel-studio-fonts-' + VERSION;
 var APP_SHELL = [
