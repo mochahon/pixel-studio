@@ -44,7 +44,7 @@
     <div class="card">
       <h2>新規プロジェクト</h2>
       <div class="row gap">
-        <input id="newProjectName" type="text" placeholder="プロジェクト名（例：透ドット絵）" class="grow">
+        <input id="newProjectName" type="text" placeholder="プロジェクト名（例：ドット絵キャラ）" class="grow">
         <button id="newProjectBtn" type="button" class="btn primary">作成</button>
       </div>
       <p class="hint">プロジェクトはこの端末の中だけに保存されます。画像が外部に送信されることはありません。</p>
@@ -385,7 +385,7 @@
         <button id="themeBtn2" type="button" class="btn">ライト／ダーク切替</button>
       </div>
       <h3>AI生成モードについて</h3>
-      <p class="hint">調査結果：Museの画像生成を外部のWebアプリから直接利用できる公式API・連携手段は確認できませんでした。そのため、このアプリ内のAI生成は実装していません。代わりに、外部で生成した画像やスプライトシートを「参照画像」「フレーム画像」「シート読み込み」から取り込めるようにしています。透（Muse）に画像を作ってもらって取り込む、という使い方ができます。有料APIを使う場合は、事前に確認なしには実装しません。</p>
+      <p class="hint">調査結果：Museの画像生成を外部のWebアプリから直接利用できる公式API・連携手段は確認できませんでした。そのため、このアプリ内のAI生成は実装していません。代わりに、外部で生成した画像やスプライトシートを「参照画像」「フレーム画像」「シート読み込み」から取り込めるようにしています。外部のAIで作った画像も、そのまま取り込んで使うことができます。有料APIを使う場合は、事前に確認なしには実装しません。</p>
       <h3>データ</h3>
       <p class="hint">プロジェクトはIndexedDBに端末内保存されます。iOSの仕様でストレージが消える場合に備えて、ホーム画面からプロジェクトごとのバックアップ（JSON）を書き出せます。</p>
       <div class="row gap wrap">
