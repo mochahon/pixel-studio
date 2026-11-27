@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pixel Studio | ドット絵・アニメーション作成</title>
+<meta name="description" content="1枚の画像からドット絵、スプライトシート、アニメーションGIFを作れる無料アプリ。画像は端末内だけで処理されます。">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#4f46e5">
+<link rel="icon" type="image/png" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Pixel Studio">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="updateBanner" hidden>
+  <span>新しいバージョンがあります</span>
+  <button id="updateApplyBtn" type="button">更新する</button>
+</div>
+
+<header class="app-header">
+  <div class="brand">
+    <img src="icons/icon-192.png" alt="" class="brand-icon">
+    <div>
+      <h1>Pixel Studio</h1>
+      <p id="projectNameLabel" class="muted small">プロジェクト未選択</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button id="themeBtn" type="button" class="icon-btn" aria-label="テーマ切替">🌙</button>
+    <button id="helpBtn" type="button" class="icon-btn" aria-label="ヘルプ">？</button>
+  </div>
+</header>
+
+<main>
+  <!-- ============ HOME ============ -->
+  <section id="viewHome" class="view">
+    <div class="card">
+      <h2>新規プロジェクト</h2>
+      <div class="row gap">
+        <input id="newProjectName" type="text" placeholder="プロジェクト名（例：透ドット絵）" class="grow">
+        <button id="newProjectBtn" type="button" class="btn primary">作成</button>
+      </div>
+      <p class="hint">プロジェクトはこの端末の中だけに保存されます。画像が外部に送信されることはありません。</p>
+    </div>
+    <div class="card">
+      <h2>保存済みプロジェクト</h2>
+      <div id="projectList" class="project-list"></div>
+      <p id="noProjects" class="muted">まだプロジェクトがありません。</p>
+      <div class="row gap wrap">
+        <button id="importProjectBtn" type="button" class="btn">バックアップを読み込む</button>
+        <input id="importProjectInput" type="file" accept="application/json,.json" hidden>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GENERATE ============ -->
+  <section id="viewGen" class="view" hidden>
+    <div class="card">
+      <h2>1. 参照画像</h2>
+      <div id="refDrop" class="drop-zone">
+        <p>タップして画像を選ぶ<br><span class="muted small">写真・ファイル・ドラッグ＆ドロップ対応（PNG / JPEG / WebP）</span></p>
+        <input id="refInput" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+      </div>
+      <div class="compare-row">
+        <figure>
+          <figcaption>元画像</figcaption>
+          <div class="checker"><canvas id="refCanvas"></canvas></div>
+        </figure>
+        <figure>
+          <figcaption>キャラ抽出（透過）</figcaption>
+          <div class="checker"><canvas id="charCanvas"></canvas></div>
+        </figure>
+      </div>
+      <div class="row gap wrap">
+        <button id="bgRemoveBtn" type="button" class="btn primary">背景を透過</button>
+        <label class="field inline"><span>範囲</span>
+          <input id="bgTolerance" type="range" min="0" max="100" value="32">
+        </label>
+      </div>
+      <div class="row gap wrap">
+        <button id="brushEraseBtn" type="button" class="btn small toggle">消しゴム</button>
+        <button id="brushRestoreBtn" type="button" class="btn small toggle">復元</button>
+        <label class="field inline"><span>ブラシ</span>
+          <input id="brushSize" type="range" min="4" max="80" value="24">
+        </label>
+        <button id="charResetBtn" type="button" class="btn small">抽出を元に戻す</button>
+        <button id="charTrimBtn" type="button" class="btn small">余白を詰める</button>
+      </div>
+      <p class="hint">透過しすぎた所は「復元」、残った背景は「消しゴム」で、右のキャンバスを直接なぞって直せます。</p>
+    </div>
+
+    <div class="card">
+      <h2>2. ドット絵生成（通常変換モード）</h2>
+      <div class="grid2">
+        <label class="fld">スタイル
+          <select id="genStyle">
+            <option value="normal">通常変換</option>
+            <option value="bit8">8bit風</option>
+            <option value="bit16">16bit風</option>
+            <option value="bit32">32bit風</option>
+            <option value="jrpg">1990年代初期JRPG風</option>
+            <option value="chibi">ちびキャラ風</option>
+            <option value="custom">カスタム</option>
+          </select>
+        </label>
+        <label class="fld">解像度（縦px）
+          <select id="genRes">
+            <option>16</option><option>32</option><option>48</option>
+            <option selected>64</option><option>96</option><option>128</option><option>256</option>
+            <option value="custom">任意…</option>
+          </select>
+        </label>
+        <label class="fld" id="genResCustomWrap" hidden>任意サイズ（縦px）
+          <input id="genResCustom" type="number" min="4" max="512" value="64">
+        </label>
+        <label class="fld">色数 <span id="genColorsVal" class="muted">64</span>
+          <input id="genColors" type="range" min="2" max="256" value="64">
+        </label>
+        <label class="fld">ディザリング
+          <select id="genDither">
+            <option value="fs">誤差拡散</option>
+            <option value="bayer">規則パターン</option>
+            <option value="none">なし</option>
+          </select>
+        </label>
+        <label class="fld">輪郭線
+          <select id="genOutline">
+            <option value="0">なし</option>
+            <option value="1">弱</option>
+            <option value="2">強</option>
+          </select>
+        </label>
+        <label class="fld">頭身
+          <select id="genHead">
+            <option value="original">元画像を維持</option>
+            <option value="ai" disabled>1.5〜4頭身（AI生成モード側）</option>
+          </select>
+        </label>
+        <label class="fld">背景
+          <select id="genBgMode">
+            <option value="transparent">透過のまま</option>
+            <option value="color">背景色を付ける</option>
+          </select>
+        </label>
+        <label class="fld" id="genBgColorWrap" hidden>背景色
+          <input id="genBgColor" type="color" value="#ffffff">
+        </label>
+        <label class="fld">明度 <span id="genBrightVal" class="muted">0</span>
+          <input id="genBright" type="range" min="-60" max="60" value="0">
+        </label>
+        <label class="fld">彩度 <span id="genSatVal" class="muted">0</span>
+          <input id="genSat" type="range" min="-80" max="80" value="0">
+        </label>
+        <label class="fld">コントラスト <span id="genConVal" class="muted">0</span>
+          <input id="genCon" type="range" min="-60" max="60" value="0">
+        </label>
+      </div>
+      <button id="convertBtn" type="button" class="btn primary big">ドット絵を生成</button>
+      <figure class="result-fig">
+        <figcaption>生成結果（元画像と並べて比較できます）</figcaption>
+        <div class="checker big"><canvas id="resultCanvas"></canvas></div>
+      </figure>
+      <div id="resultPalette" class="palette-row"></div>
+      <div class="row gap wrap">
+        <button id="resultToFrameBtn" type="button" class="btn">フレームに追加</button>
+        <button id="resultReplaceFramesBtn" type="button" class="btn">この絵でアニメを作る</button>
+        <button id="resultSavePngBtn" type="button" class="btn">透過PNGで保存</button>
+      </div>
+      <p class="hint">頭身やポーズを変える生成は「AI生成モード」の担当です。外部のAIで作った画像は、そのまま参照画像やフレームとして取り込めます（設定画面に説明があります）。</p>
+    </div>
+  </section>
+
+  <!-- ============ ANIMATION ============ -->
+  <section id="viewAnim" class="view" hidden>
+    <div class="card">
+      <h2>プレビュー</h2>
+      <div class="checker big"><canvas id="animCanvas" width="288" height="288"></canvas></div>
+      <div class="row gap center wrap">
+        <button id="playBtn" type="button" class="btn primary">▶ 再生</button>
+        <button id="stepBackBtn" type="button" class="btn small">◀ コマ戻し</button>
+        <button id="stepFwdBtn" type="button" class="btn small">コマ送り ▶</button>
+        <span id="frameIndicator" class="muted">0 / 0</span>
+      </div>
+      <div class="grid2">
+        <label class="fld">再生モード
+          <select id="animMode">
+            <option value="loop">無限ループ</option>
+            <option value="pingpong">往復再生</option>
+            <option value="once">1回のみ</option>
+          </select>
+        </label>
+        <label class="fld">速度（FPS） <span id="animFpsVal" class="muted">8</span>
+          <input id="animFps" type="range" min="1" max="60" value="8">
+        </label>
+        <label class="fld checkline"><input id="onionChk" type="checkbox"> オニオンスキン（前後のコマを透かす）</label>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>簡易アニメーション生成</h2>
+      <div class="grid2">
+        <label class="fld">動作プリセット
+          <select id="presetSel">
+            <option value="idle">待機</option>
+            <option value="breath">呼吸</option>
+            <option value="walk">歩行（簡易）</option>
+            <option value="run">走行（簡易）</option>
+            <option value="jump">ジャンプ</option>
+            <option value="wave">手を振る（簡易）</option>
+            <option value="sleep">睡眠</option>
+            <option value="joy">喜ぶ</option>
+            <option value="angry">怒る</option>
+            <option value="cry">泣く</option>
+            <option value="shy">照れる</option>
+            <option value="dance">踊る</option>
+            <option value="custom">自由入力（ゆらぎ）</option>
+          </select>
+        </label>
+        <label class="fld" id="presetNameWrap" hidden>動作の名前
+          <input id="presetName" type="text" placeholder="例：うなずく">
+        </label>
+        <label class="fld">フレーム数
+          <input id="presetFrames" type="number" min="2" max="24" value="8">
+        </label>
+      </div>
+      <div class="row gap wrap">
+        <button id="presetGenBtn" type="button" class="btn primary">生成して置き換え</button>
+        <button id="importFramesBtn" type="button" class="btn">フレーム画像を取り込む</button>
+        <input id="importFramesInput" type="file" accept="image/*" multiple hidden>
+      </div>
+      <p class="hint">簡易アニメーションは、生成したドット絵を移動・変形させて作ります。瞬き・攻撃・防御など新しいポーズの描画が必要な動きは、外部で生成したフレーム画像の取り込みで対応してください（生成結果の絵がそのまま使えます）。</p>
+    </div>
+
+    <div class="card">
+      <h2>フレーム</h2>
+      <div id="frameStrip" class="frame-strip"></div>
+      <div id="framePanel">
+        <div class="grid2">
+          <label class="fld">表示時間（ミリ秒）
+            <input id="frameMs" type="number" min="20" max="5000" step="10" value="120">
+          </label>
+          <label class="fld">位置調整 X
+            <input id="frameDx" type="number" min="-64" max="64" value="0">
+          </label>
+          <label class="fld">位置調整 Y
+            <input id="frameDy" type="number" min="-64" max="64" value="0">
+          </label>
+        </div>
+        <div class="row gap wrap">
+          <button id="frameDupBtn" type="button" class="btn small">複製</button>
+          <button id="frameLeftBtn" type="button" class="btn small">← 前へ</button>
+          <button id="frameRightBtn" type="button" class="btn small">次へ →</button>
+          <button id="frameAddBtn" type="button" class="btn small">空白を追加</button>
+          <button id="frameDelBtn" type="button" class="btn small danger">削除</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>書き出し</h2>
+      <div class="grid2">
+        <label class="fld">出力倍率
+          <select id="exportScale">
+            <option value="1">×1</option>
+            <option value="2">×2</option>
+            <option value="4" selected>×4</option>
+            <option value="8">×8</option>
+          </select>
+        </label>
+        <label class="fld">ファイル名（拡張子は自動）
+          <input id="exportName" type="text" placeholder="pixel-animation">
+        </label>
+      </div>
+      <div class="row gap wrap">
+        <button id="exportGifBtn" type="button" class="btn primary">アニメGIFを保存</button>
+        <button id="exportApngBtn" type="button" class="btn">APNGを保存（半透明維持）</button>
+        <button id="exportFramesZipBtn" type="button" class="btn">フレーム別PNG（ZIP）</button>
+        <button id="exportFramePngBtn" type="button" class="btn">現在のフレームをPNG保存</button>
+      </div>
+      <p class="hint">GIFは色数256色・透過は1色のみです。半透明を残したい場合はAPNGを使ってください。</p>
+    </div>
+  </section>
+
+  <!-- ============ SHEET ============ -->
+  <section id="viewSheet" class="view" hidden>
+    <div class="card">
+      <h2>スプライトシート</h2>
+      <div class="checker big"><canvas id="sheetCanvas"></canvas></div>
+      <div class="grid2">
+        <label class="fld">列数
+          <input id="sheetCols" type="number" min="1" max="32" value="4">
+        </label>
+        <label class="fld">出力倍率
+          <select id="sheetScale">
+            <option value="1">×1</option>
+            <option value="2">×2</option>
+            <option value="4" selected>×4</option>
+          </select>
+        </label>
+      </div>
+      <div class="row gap wrap">
+        <button id="sheetSaveBtn" type="button" class="btn primary">シートPNGを保存</button>
+        <button id="sheetShareBtn" type="button" class="btn">共有する</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>既存シートの読み込み</h2>
+      <div class="grid2">
+        <label class="fld">分割方法
+          <select id="splitMode">
+            <option value="grid">行数・列数で分割</option>
+            <option value="size">フレームサイズで分割</option>
+          </select>
+        </label>
+        <label class="fld">行数 <input id="splitRows" type="number" min="1" max="64" value="1"></label>
+        <label class="fld">列数 <input id="splitCols" type="number" min="1" max="64" value="4"></label>
+        <label class="fld">フレーム幅px <input id="splitFw" type="number" min="1" max="1024" value="64"></label>
+        <label class="fld">フレーム高px <input id="splitFh" type="number" min="1" max="1024" value="64"></label>
+        <label class="fld">余白px <input id="splitMargin" type="number" min="0" max="256" value="0"></label>
+        <label class="fld">間隔px <input id="splitSpacing" type="number" min="0" max="256" value="0"></label>
+        <label class="fld">位置の統一
+          <select id="splitAlign">
+            <option value="none">そのまま</option>
+            <option value="bottom">足元・中心に統一</option>
+          </select>
+        </label>
+      </div>
+      <div class="row gap wrap">
+        <button id="splitImportBtn" type="button" class="btn primary">シートを選んで取り込む</button>
+        <input id="splitInput" type="file" accept="image/*" hidden>
+        <label class="field inline"><span>取り込み方法</span>
+          <select id="splitHow">
+            <option value="append">フレームに追加</option>
+            <option value="replace">フレームを置き換え</option>
+          </select>
+        </label>
+      </div>
+      <p class="hint">取り込んだフレームは、個別に差し替え・削除・並べ替えができます（アニメ画面のフレーム欄）。</p>
+    </div>
+  </section>
+
+  <!-- ============ EDITOR ============ -->
+  <section id="viewEdit" class="view" hidden>
+    <div class="card">
+      <h2>ドット絵エディター</h2>
+      <label class="fld">編集するフレーム
+        <select id="editFrameSel"></select>
+      </label>
+      <div class="checker big"><canvas id="editCanvas"></canvas></div>
+      <div class="row gap wrap center">
+        <button id="toolPenBtn" type="button" class="btn small toggle active">✏️ ペン</button>
+        <button id="toolEraserBtn" type="button" class="btn small toggle">消しゴム</button>
+        <button id="toolPickerBtn" type="button" class="btn small toggle">スポイト</button>
+        <button id="toolFillBtn" type="button" class="btn small toggle">塗りつぶし</button>
+        <button id="toolReplaceBtn" type="button" class="btn small toggle">色置換</button>
+      </div>
+      <div class="row gap wrap center">
+        <label class="field inline"><span>色</span><input id="editColor" type="color" value="#333333"></label>
+        <label class="field inline"><span><input id="gridChk" type="checkbox" checked> グリッド</span></label>
+        <button id="undoBtn" type="button" class="btn small">↩ 戻す</button>
+        <button id="redoBtn" type="button" class="btn small">↪ やり直す</button>
+        <button id="flipBtn" type="button" class="btn small">⇋ 左右反転</button>
+      </div>
+      <div id="editPalette" class="palette-row"></div>
+      <div class="row gap wrap">
+        <button id="paletteAddBtn" type="button" class="btn small">色をパレットに追加</button>
+        <button id="paletteFromFrameBtn" type="button" class="btn small">フレームの色をパレット化</button>
+      </div>
+      <p class="hint">キャンバスをタップ／ドラッグで描けます。色置換は、キャンバス上の色をタップすると現在の色に一括で置き換わります。編集は自動で保存されます。</p>
+    </div>
+  </section>
+
+  <!-- ============ SETTINGS ============ -->
+  <section id="viewSettings" class="view" hidden>
+    <div class="card">
+      <h2>設定</h2>
+      <div class="row gap wrap">
+        <button id="themeBtn2" type="button" class="btn">ライト／ダーク切替</button>
+      </div>
+      <h3>AI生成モードについて</h3>
+      <p class="hint">調査結果：Museの画像生成を外部のWebアプリから直接利用できる公式API・連携手段は確認できませんでした。そのため、このアプリ内のAI生成は実装していません。代わりに、外部で生成した画像やスプライトシートを「参照画像」「フレーム画像」「シート読み込み」から取り込めるようにしています。透（Muse）に画像を作ってもらって取り込む、という使い方ができます。有料APIを使う場合は、事前に確認なしには実装しません。</p>
+      <h3>データ</h3>
+      <p class="hint">プロジェクトはIndexedDBに端末内保存されます。iOSの仕様でストレージが消える場合に備えて、ホーム画面からプロジェクトごとのバックアップ（JSON）を書き出せます。</p>
+      <div class="row gap wrap">
+        <button id="wipeBtn" type="button" class="btn danger">全プロジェクトを削除</button>
+      </div>
+      <h3>このアプリについて</h3>
+      <p class="hint">Pixel Studio — 外部ライブラリを使わず、端末内で完結するドット絵ツールです。GIF/APNGエンコーダーも自前実装のため、利用料はかかりません。既知の制限：通常変換モードでは頭身・ポーズの変更はできません／簡易アニメーションは画像の移動・変形によるものです／GIFは256色・透過1色までです。</p>
+    </div>
+  </section>
+</main>
+
+<nav class="tabbar">
+  <button type="button" data-view="viewHome" class="tab active">🏠 ホーム</button>
+  <button type="button" data-view="viewGen" class="tab">🎨 生成</button>
+  <button type="button" data-view="viewAnim" class="tab">🎞 アニメ</button>
+  <button type="button" data-view="viewSheet" class="tab">🧩 シート</button>
+  <button type="button" data-view="viewEdit" class="tab">✏️ 編集</button>
+  <button type="button" data-view="viewSettings" class="tab">⚙ 設定</button>
+</nav>
+
+<div id="helpModal" class="modal" hidden>
+  <div class="modal-card">
+    <h2>使い方</h2>
+    <ol class="help-list">
+      <li>ホームでプロジェクトを作成します。</li>
+      <li>「生成」で参照画像を読み込み、背景を透過してキャラを抽出します。</li>
+      <li>スタイルと解像度を選んで「ドット絵を生成」。気に入ったら「この絵でアニメを作る」へ。</li>
+      <li>「アニメ」で動作プリセットを選んで簡易アニメーションを生成。フレームの追加・削除・複製・並べ替え、表示時間と位置の調整ができます。</li>
+      <li>GIF / APNG / フレーム別PNG（ZIP）で書き出し。「シート」でスプライトシートの作成と読み込みもできます。</li>
+      <li>「編集」ではピクセル単位の手直しができます。</li>
+    </ol>
+    <h3>iPhoneへのインストール</h3>
+    <p>Safariでこのページを開き、共有ボタン（□に↑）→「ホーム画面に追加」。アイコンから起動すると全画面アプリとして使え、オフラインでも動作します。</p>
+    <button id="helpCloseBtn" type="button" class="btn primary">閉じる</button>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<input id="genericFile" type="file" hidden>
+
+<script src="js/zip.js"></script>
+<script src="js/db.js"></script>
+<script src="js/imaging.js"></script>
+<script src="js/pixel.js"></script>
+<script src="js/export.js"></script>
+<script src="js/app.js"></script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').then(function (reg) {
+      if (reg.waiting && navigator.serviceWorker.controller) {
+        document.getElementById('updateBanner').hidden = false;
+      }
+      reg.addEventListener('updatefound', function () {
+        var nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener('statechange', function () {
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+            document.getElementById('updateBanner').hidden = false;
+          }
+        });
+      });
+      if (reg.update) reg.update().catch(function () {});
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden && reg.update) reg.update().catch(function () {});
+      });
+      var btn = document.getElementById('updateApplyBtn');
+      if (btn) btn.addEventListener('click', function () {
+        if (reg.waiting) reg.waiting.postMessage('SKIP_WAITING');
+      });
+      var reloading = false;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (reloading) return;
+        reloading = true;
+        location.reload();
+      });
+    }).catch(function () {});
+  });
+}
+</script>
+</body>
+</html>

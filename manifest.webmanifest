@@ -1,0 +1,32 @@
+{
+ "background_color": "#f6f6fb",
+ "description": "1枚の画像からドット絵、スプライトシート、アニメーションGIFを作れる無料アプリ。画像は端末内だけで処理されます。",
+ "display": "standalone",
+ "icons": [
+  {
+   "purpose": "any",
+   "sizes": "192x192",
+   "src": "icons/icon-192.png",
+   "type": "image/png"
+  },
+  {
+   "purpose": "any",
+   "sizes": "512x512",
+   "src": "icons/icon-512.png",
+   "type": "image/png"
+  },
+  {
+   "purpose": "maskable",
+   "sizes": "512x512",
+   "src": "icons/icon-maskable-512.png",
+   "type": "image/png"
+  }
+ ],
+ "lang": "ja",
+ "name": "Pixel Studio",
+ "orientation": "portrait",
+ "scope": "./",
+ "short_name": "Pixel Studio",
+ "start_url": "./",
+ "theme_color": "#4f46e5"
+}
