@@ -39,7 +39,7 @@
   function defaultGen() {
     return {
       style: 'bit16', res: 64, resCustom: 64, colors: 64, dither: 'fs',
-      outline: 1, bright: 0, sat: 0, con: 0, bgMode: 'transparent', bgColor: '#ffffff'
+      outline: 1, detail: 1, bright: 0, sat: 0, con: 0, bgMode: 'transparent', bgColor: '#ffffff'
     };
   }
   function newProjectObj(name) {
@@ -244,6 +244,7 @@
     $('genColorsVal').textContent = g.colors;
     $('genDither').value = g.dither;
     $('genOutline').value = String(g.outline);
+    $('genDetail').checked = g.detail === undefined ? true : !!g.detail;
     $('genBright').value = g.bright; $('genBrightVal').textContent = g.bright;
     $('genSat').value = g.sat; $('genSatVal').textContent = g.sat;
     $('genCon').value = g.con; $('genConVal').textContent = g.con;
@@ -261,6 +262,7 @@
       style: $('genStyle').value, res: res, resCustom: res,
       colors: Number($('genColors').value), dither: $('genDither').value,
       outline: Number($('genOutline').value),
+      detail: $('genDetail').checked ? 1 : 0,
       bright: Number($('genBright').value), sat: Number($('genSat').value),
       con: Number($('genCon').value),
       bgMode: $('genBgMode').value, bgColor: $('genBgColor').value
@@ -284,7 +286,7 @@
     }
     var out = C.convert(work, {
       res: g.res, colors: g.colors, dither: g.dither, outline: g.outline,
-      bright: g.bright, sat: g.sat, contrast: g.con
+      detail: g.detail, bright: g.bright, sat: g.sat, contrast: g.con
     });
     S.resultCv = out.canvas;
     var disp = $('resultCanvas');
@@ -1040,6 +1042,7 @@
       $('genDither').value = 'fs';
       $('genOutline').value = '1';
       $('genHead').value = 'original';
+      $('genDetail').checked = true;
       $('genBgMode').value = 'transparent';
       $('genBgColor').value = '#ffffff';
       $('genBgColorWrap').hidden = true;
