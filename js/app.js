@@ -105,7 +105,7 @@
         item.className = 'project-item';
         var img = document.createElement('img');
         img.alt = '';
-        img.src = (p.frames && p.frames[0] && p.frames[0].img) || p.char || p.ref || 'icons/icon-192.png';
+        img.src = (p.frames && p.frames[0] && p.frames[0].img) || p.char || p.ref || 'icons/IMG_0980.png';
         var meta = document.createElement('div');
         meta.className = 'meta';
         var b = document.createElement('b');

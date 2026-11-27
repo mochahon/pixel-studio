@@ -33,5 +33,5 @@ Museの画像生成を外部Webアプリから利用できる公式API・連携�
 ## メンテナンス
 
 - 変更したら `sw.js` の `VERSION` を上げてください（古いキャッシュは自動で破棄されます。プロジェクトデータには触れません）。
-- リポジトリ上のアイコンファイル名：`icons/icon-512.png`、`icons/icon-192.png`、`icons/icon-maskable-512.png`、`icons/apple-touch-icon.png`、`icons/icon-152.png`、`icons/favicon-32.png`。アイコンを作り直す場合は同じ名前で上書きしてください（`tools/make_icons.py` で再生成できます）。
+- リポジトリ上のアイコンファイル名：`icons/IMG_0979.png`、`icons/IMG_0980.png`、`icons/IMG_0981.png`、`icons/IMG_0982.png`、`icons/IMG_0983.png`、`icons/IMG_0984.png`。アイコンを作り直す場合は同じ名前で上書きしてください（`tools/make_icons.py` で再生成できます）。
 - 外部ライブラリは使用していません（GIF/APNG/ZIPエンコーダーも自前実装）。フォントは Google Fonts の M PLUS Rounded 1c（SIL OFL 1.1）で、Service Worker がキャッシュします。

@@ -1,7 +1,7 @@
 /* Pixel Studio service worker: app-shell cache for offline use.
  * Bump VERSION when app files change; old caches are cleaned on activate.
  * Project data lives in IndexedDB and is never touched by updates. */
-var VERSION = 'v1';
+var VERSION = 'v2';
 var STATIC_CACHE = 'pixel-studio-static-' + VERSION;
 var FONT_CACHE = 'pixel-studio-fonts-' + VERSION;
 var APP_SHELL = [
@@ -15,10 +15,10 @@ var APP_SHELL = [
   'js/export.js',
   'js/zip.js',
   'manifest.webmanifest',
-  'icons/icon-192.png',
-  'icons/icon-512.png',
-  'icons/apple-touch-icon.png',
-  'icons/favicon-32.png'
+  'icons/IMG_0980.png',
+  'icons/IMG_0979.png',
+  'icons/IMG_0982.png',
+  'icons/IMG_0984.png'
 ];
 
 self.addEventListener('install', function (e) {
