@@ -6,10 +6,10 @@
 
   var PRESETS = {
     normal: { label: '通常変換', res: 64, colors: 64, dither: 'fs', outline: 0 },
-    bit8: { label: '8bit風', res: 32, colors: 16, dither: 'bayer', outline: 1 },
+    bit8: { label: '8bit風', res: 32, colors: 24, dither: 'fs', outline: 1, sat: 15, con: 10 },
     bit16: { label: '16bit風', res: 64, colors: 64, dither: 'fs', outline: 1 },
     bit32: { label: '32bit風', res: 128, colors: 256, dither: 'none', outline: 0 },
-    jrpg: { label: '1990年代初期JRPG風', res: 48, colors: 24, dither: 'bayer', outline: 2 },
+    jrpg: { label: '1990年代初期JRPG風', res: 48, colors: 24, dither: 'fs', outline: 2, sat: 10, con: 5 },
     chibi: { label: 'ちびキャラ風', res: 48, colors: 40, dither: 'fs', outline: 1 },
     custom: { label: 'カスタム', res: 64, colors: 64, dither: 'fs', outline: 0 }
   };

@@ -1014,6 +1014,10 @@
       $('genColorsVal').textContent = p.colors;
       $('genDither').value = p.dither;
       $('genOutline').value = String(p.outline);
+      $('genSat').value = p.sat || 0;
+      $('genSatVal').textContent = p.sat || 0;
+      $('genCon').value = p.con || 0;
+      $('genConVal').textContent = p.con || 0;
     });
     $('genRes').addEventListener('change', function () {
       $('genResCustomWrap').hidden = $('genRes').value !== 'custom';
