@@ -1030,6 +1030,27 @@
       $('genBgColorWrap').hidden = $('genBgMode').value !== 'color';
     });
     $('convertBtn').addEventListener('click', doConvert);
+    $('genResetBtn').addEventListener('click', function () {
+      $('genStyle').value = 'normal';
+      $('genRes').value = '64';
+      $('genResCustomWrap').hidden = true;
+      $('genResCustom').value = 64;
+      $('genColors').value = 64;
+      $('genColorsVal').textContent = '64';
+      $('genDither').value = 'fs';
+      $('genOutline').value = '1';
+      $('genHead').value = 'original';
+      $('genBgMode').value = 'transparent';
+      $('genBgColor').value = '#ffffff';
+      $('genBgColorWrap').hidden = true;
+      $('genBright').value = 0;
+      $('genBrightVal').textContent = '0';
+      $('genSat').value = 0;
+      $('genSatVal').textContent = '0';
+      $('genCon').value = 0;
+      $('genConVal').textContent = '0';
+      toast('設定を初期値に戻しました');
+    });
     $('resultToFrameBtn').addEventListener('click', function () {
       if (!S.resultCv) { toast('先にドット絵を生成してください'); return; }
       var ms = Math.round(1000 / (Number($('animFps').value) || 8));
